@@ -231,7 +231,7 @@ function Brand({ variant = "header" }: { variant?: "header" | "login" }) {
       <span className="brand__logo-crop">
         <img src="/verdio-black.png" alt="Verdio" className="brand__logo" />
       </span>
-      <span className="brand__portal-label">Client Portal</span>
+      <span className="brand__portal-label">Legal Assistant</span>
     </div>
   );
 }
