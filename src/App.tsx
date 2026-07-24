@@ -295,7 +295,7 @@ function AccessDenied() {
       <section className="auth-card access-card">
         <Brand />
         <ShieldCheck size={42} />
-        <div className="auth-card__heading"><h1>Portal access required</h1><p>This account is not set up for the client portal. Please contact SAS Associates if you need help accessing your case.</p></div>
+        <div className="auth-card__heading"><h1>Portal access required</h1><p>This account is not set up for the client portal. Please contact Verdio if you need help accessing your case.</p></div>
         <button type="button" className="secondary-button" onClick={() => void signOut()}>Sign out</button>
       </section>
     </main>
