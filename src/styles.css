@@ -3,7 +3,7 @@
 :root {
   color: #0a0a0a;
   background: #f5f5f5;
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Inter", "Noto Sans Arabic", Tahoma, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -48,10 +48,14 @@ button, input { -webkit-tap-highlight-color: transparent; }
 .brand__logo-crop { display: block; height: 43px; overflow: hidden; position: relative; width: 172px; }
 .brand__logo { height: auto; left: 50%; position: absolute; top: 50%; transform: translate(-50%, -50%); width: 255px; }
 .brand__portal-label { border-left: 1px solid rgba(255, 255, 255, .36); color: #f5f5f5; font-size: 9px; font-weight: 700; letter-spacing: .15em; padding-left: 11px; text-transform: uppercase; white-space: nowrap; }
+.language-toggle { align-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; color: #f7f7f7; display: inline-flex; font-size: 10px; font-weight: 700; justify-content: center; min-height: 29px; min-width: 39px; padding: 0 9px; transition: background .18s, border-color .18s; }
+.language-toggle:hover { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.4); }
 .brand--login { align-items: center; display: flex; flex-direction: column; gap: 0; margin: 0; text-align: center; width: 100%; }
 .brand--login .brand__logo-crop { height: 172px; width: 100%; }
 .brand--login .brand__logo { width: min(510px, 120vw); }
 .brand--login .brand__portal-label { border-left: 0; border-top: 1px solid rgba(8, 8, 8, .17); color: #4d4d4d; margin-top: -16px; padding: 11px 0 0; }
+.brand--login .language-toggle, .access-card .brand .language-toggle { background: #111; border-color: #111; color: #fff; }
+.brand--login .language-toggle:hover, .access-card .brand .language-toggle:hover { background: #333; }
 .auth-login-title { margin: 10px 0 28px; text-align: center; }
 .auth-login-title h1 { color: #080808; font-size: clamp(28px, 5vw, 38px); font-weight: 600; letter-spacing: -.055em; line-height: 1.08; margin: 0 0 11px; }
 .auth-login-title p { color: #696969; font-size: 13px; letter-spacing: .08em; margin: 0; }
@@ -190,6 +194,15 @@ h1, h2, p { margin-top: 0; }
 .case-dialog dd { color: #111; font-size: 12px; font-weight: 500; margin: 0; }
 .case-dialog__note { background: #f1f1f1; border-radius: 7px; color: #555; font-size: 11px; line-height: 1.6; margin: 4px 0 0; padding: 11px 12px; }
 
+.locale-ar { font-family: "Noto Sans Arabic", Tahoma, "Segoe UI", sans-serif; }
+.locale-ar .brand__portal-label { border-left: 0; border-right: 1px solid rgba(255,255,255,.36); padding-left: 0; padding-right: 11px; letter-spacing: 0; }
+.locale-ar .case-row { text-align: right; }
+.locale-ar .case-dialog h2 { margin-left: 32px; margin-right: 0; }
+.locale-ar .dialog-close { left: 13px; right: auto; }
+.locale-ar .primary-button svg { transform: rotate(180deg); }
+.locale-ar .auth-form input { text-align: right; }
+.locale-ar .case-row__end svg { transform: rotate(180deg); }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes load-bar { 0% { transform: translateX(-72%) scaleX(.18); } 50% { transform: translateX(0) scaleX(.62); } 100% { transform: translateX(72%) scaleX(.18); } }
 @keyframes skeleton-shimmer { 100% { transform: translateX(100%); } }
@@ -226,6 +239,7 @@ h1, h2, p { margin-top: 0; }
   .portal-header .brand__portal-label { display: none; }
   .portal-header .brand__logo-crop { height: 34px; width: 124px; }
   .portal-header .brand__logo { width: 150px; }
+  .portal-header .language-toggle { min-height: 31px; min-width: 39px; }
 }
 @media (max-width: 460px) {
   .auth-card { padding: 29px 24px; }

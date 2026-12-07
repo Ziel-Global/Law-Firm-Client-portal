@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "./supabase";
+import { useLocale } from "./locale";
 
 type Profile = {
   full_name: string | null;
@@ -62,34 +63,31 @@ type PortalData = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  open: "Open",
-  on_hold: "On hold",
-  closed: "Closed",
-  archived: "Archived",
+  open: "Open", intake: "Intake", active: "Active", on_hold: "On hold", closed: "Closed", archived: "Archived",
 };
 
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
-function formatDate(value: string | null, options: Intl.DateTimeFormatOptions) {
+function formatDate(value: string | null, options: Intl.DateTimeFormatOptions, locale: "en" | "ar" = "en") {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "—" : new Intl.DateTimeFormat("en-GB", options).format(date);
+  return Number.isNaN(date.valueOf()) ? "—" : new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", options).format(date);
 }
 
-function formatShortDate(value: string | null) {
-  return formatDate(value, { day: "numeric", month: "short", year: "numeric" });
+function formatShortDate(value: string | null, locale: "en" | "ar") {
+  return formatDate(value, { day: "numeric", month: "short", year: "numeric" }, locale);
 }
 
-function formatHearingDate(value: string | null) {
+function formatHearingDate(value: string | null, locale: "en" | "ar") {
   return formatDate(value, {
     weekday: "short",
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
-  });
+  }, locale);
 }
 
 function startOfLocalDayIso(date = new Date()) {
@@ -226,17 +224,36 @@ function App() {
 }
 
 function Brand({ variant = "header" }: { variant?: "header" | "login" }) {
+  const { t } = useLocale();
   return (
-    <div className={`brand brand--${variant}`} aria-label="Verdio Client Portal">
+    <div className={`brand brand--${variant}`} aria-label={`Verdio ${t("Client Portal")}`}>
       <span className="brand__logo-crop">
         <img src="/verdio-black.png" alt="Verdio" className="brand__logo" />
       </span>
-      <span className="brand__portal-label">Client Portal</span>
+      <span className="brand__portal-label">{t("Client Portal")}</span>
+      <LanguageToggle />
     </div>
   );
 }
 
+function LanguageToggle() {
+  const { locale, setLocale } = useLocale();
+  const next = locale === "en" ? "ar" : "en";
+  return (
+    <button
+      className="language-toggle"
+      type="button"
+      onClick={() => setLocale(next)}
+      aria-label={locale === "en" ? "التبديل إلى العربية" : "Switch to English"}
+      title={locale === "en" ? "التبديل إلى العربية" : "Switch to English"}
+    >
+      {locale === "en" ? "عربي" : "EN"}
+    </button>
+  );
+}
+
 function SignIn() {
+  const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -250,7 +267,7 @@ function SignIn() {
       email: email.trim(),
       password,
     });
-    if (signInError) setError("We could not sign you in. Check your email and password and try again.");
+    if (signInError) setError(t("We could not sign you in. Check your email and password and try again."));
     setSubmitting(false);
   }
 
@@ -261,23 +278,23 @@ function SignIn() {
       <div className="auth-login-shell">
         <Brand variant="login" />
         <header className="auth-login-title">
-          <h1>Client Portal</h1>
-          <p>Secure access for clients</p>
+          <h1>{t("Client Portal")}</h1>
+          <p>{t("Secure access for clients")}</p>
         </header>
         <section className="auth-card">
           <form className="auth-form" onSubmit={submit}>
             <label>
-              Email address
-              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@email.com" required />
+              {t("Email address")}
+              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" required />
             </label>
             <label>
-              Password
-              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required />
+              {t("Password")}
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("Enter your password")} required />
             </label>
             {error ? <p className="form-error" role="alert">{error}</p> : null}
             <button className="primary-button" disabled={submitting} type="submit">
               {submitting ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
-              {submitting ? "Signing in…" : "Sign In"}
+              {submitting ? t("Signing in…") : t("Sign In")}
             </button>
           </form>
         </section>
@@ -287,6 +304,7 @@ function SignIn() {
 }
 
 function AccessDenied() {
+  const { t } = useLocale();
   async function signOut() {
     await supabase.auth.signOut();
   }
@@ -295,16 +313,17 @@ function AccessDenied() {
       <section className="auth-card access-card">
         <Brand />
         <ShieldCheck size={42} />
-        <div className="auth-card__heading"><h1>Portal access required</h1><p>This account is not set up for the client portal. Please contact Verdio if you need help accessing your case.</p></div>
-        <button type="button" className="secondary-button" onClick={() => void signOut()}>Sign out</button>
+        <div className="auth-card__heading"><h1>{t("Portal access required")}</h1><p>{t("This account is not set up for the client portal. Please contact Verdio if you need help accessing your case.")}</p></div>
+        <button type="button" className="secondary-button" onClick={() => void signOut()}>{t("Sign out")}</button>
       </section>
     </main>
   );
 }
 
 function LoadingScreen() {
+  const { t } = useLocale();
   return (
-    <main className="portal-page loading-screen" aria-label="Loading client portal" role="status">
+    <main className="portal-page loading-screen" aria-label={t("Loading client portal")} role="status">
       <header className="portal-header"><Brand /></header>
       <span className="global-loading-bar" aria-hidden="true"><span /></span>
       <PortalSkeleton />
@@ -347,6 +366,7 @@ function SkeletonRow({ compact = false }: { compact?: boolean }) {
 }
 
 function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData | null; error: string | null; profile: Profile; onRefresh: () => void }) {
+  const { locale, t } = useLocale();
   const [activeCase, setActiveCase] = useState<Case | null>(null);
   const [busyDocId, setBusyDocId] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<"view" | "download" | null>(null);
@@ -386,22 +406,22 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
     try {
       const filePath = await resolveFilePath(sharedDocument);
       if (!filePath) {
-        setDocumentError("This document does not yet have a viewable file.");
+        setDocumentError(t("This document does not yet have a viewable file."));
         return;
       }
       const { data: signed, error: signedError } = await supabase.storage
         .from("case-documents")
         .createSignedUrl(filePath, 120);
       if (signedError || !signed?.signedUrl) {
-        setDocumentError(signedError?.message ?? "The document could not be opened.");
+        setDocumentError(signedError?.message ?? t("The document could not be opened."));
         return;
       }
       const opened = window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
       if (!opened) {
-        setDocumentError("Allow pop-ups to view documents in a new window.");
+        setDocumentError(t("Allow pop-ups to view documents in a new window."));
       }
     } catch (error) {
-      setDocumentError(errorMessage(error, "The document could not be opened."));
+      setDocumentError(errorMessage(error, t("The document could not be opened.")));
     } finally {
       setBusyDocId(null);
       setBusyAction(null);
@@ -415,26 +435,26 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
     try {
       const filePath = await resolveFilePath(sharedDocument);
       if (!filePath) {
-        setDocumentError("This document does not yet have a downloadable file.");
+        setDocumentError(t("This document does not yet have a downloadable file."));
         return;
       }
       const { data: file, error: fileError } = await supabase.storage
         .from("case-documents")
         .download(filePath);
       if (fileError || !file) {
-        setDocumentError(fileError?.message ?? "The document could not be downloaded.");
+        setDocumentError(fileError?.message ?? t("The document could not be downloaded."));
         return;
       }
       const url = URL.createObjectURL(file);
       const link = window.document.createElement("a");
       link.href = url;
-      link.download = sharedDocument.title ?? "document";
+      link.download = sharedDocument.title ?? t("document");
       window.document.body.append(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
     } catch (error) {
-      setDocumentError(errorMessage(error, "The document could not be downloaded."));
+      setDocumentError(errorMessage(error, t("The document could not be downloaded.")));
     } finally {
       setBusyDocId(null);
       setBusyAction(null);
@@ -445,8 +465,8 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
     await supabase.auth.signOut();
   }
 
-  const firstName = (data?.clientName ?? profile.full_name ?? "there").trim().split(/\s+/)[0];
-  const displayName = data?.clientName ?? profile.full_name ?? "Client";
+  const firstName = (data?.clientName ?? profile.full_name ?? t("there")).trim().split(/\s+/)[0];
+  const displayName = data?.clientName ?? profile.full_name ?? t("Client");
   const initials = displayName
     .split(/\s+/)
     .filter(Boolean)
@@ -463,31 +483,31 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
           <span className="client-avatar" aria-hidden="true">{initials}</span>
           <span className="client-name">{displayName}</span>
           <span className="header-divider" aria-hidden="true" />
-          <button className="icon-button" type="button" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={17} /></button>
+          <button className="icon-button" type="button" aria-label={t("Sign out")} title={t("Sign out")} onClick={() => void signOut()}><LogOut size={17} /></button>
         </div>
       </header>
       <div className="portal-content">
         <section className="hero">
-          <div><span className="eyebrow">Client dashboard</span><h1>Good to see you, {firstName}.</h1><p>Here’s the latest on your legal matters.</p></div>
-          <button className="refresh-button" onClick={onRefresh}>Refresh</button>
+          <div><span className="eyebrow">{t("Client dashboard")}</span><h1>{t("Good to see you, {name}.", { name: firstName })}</h1><p>{t("Here’s the latest on your legal matters.")}</p></div>
+          <button className="refresh-button" onClick={onRefresh}>{t("Refresh")}</button>
         </section>
-        {error ? <div className="notice" role="alert"><span>Some information could not be loaded: {error}</span><button onClick={onRefresh}>Try again</button></div> : null}
-        <section className="stats-grid" aria-label="Portal summary">
-          <Stat icon={<BriefcaseBusiness size={20} />} label="Active matters" value={String((data?.cases ?? []).filter((caseRow) => caseRow.status === "open" || caseRow.status === "on_hold").length)} />
-          <Stat icon={<CalendarDays size={20} />} label="Upcoming hearings" value={String(data?.hearings.length ?? 0)} />
-          <Stat icon={<FileText size={20} />} label="Shared documents" value={String(data?.documents.length ?? 0)} />
+        {error ? <div className="notice" role="alert"><span>{t("Some information could not be loaded: {error}", { error })}</span><button onClick={onRefresh}>{t("Try again")}</button></div> : null}
+        <section className="stats-grid" aria-label={t("Portal summary")}>
+          <Stat icon={<BriefcaseBusiness size={20} />} label={t("Active matters")} value={String((data?.cases ?? []).filter((caseRow) => caseRow.status === "open" || caseRow.status === "on_hold").length)} />
+          <Stat icon={<CalendarDays size={20} />} label={t("Upcoming hearings")} value={String(data?.hearings.length ?? 0)} />
+          <Stat icon={<FileText size={20} />} label={t("Shared documents")} value={String(data?.documents.length ?? 0)} />
         </section>
         <section className="dashboard-grid">
-          <div className="panel panel--matters"><PanelTitle icon={<BriefcaseBusiness size={18} />} title="Your matters" subtitle="An overview of cases linked to your account." />
-            {data?.cases.length ? <div className="case-list">{data.cases.map((caseRow) => <button type="button" className="case-row" key={caseRow.id} onClick={() => setActiveCase(caseRow)}><span className={`status-dot status-dot--${caseRow.health ?? "neutral"}`} /><span className="case-row__main"><small>{caseRow.case_ref ?? "Matter"}</small><strong>{caseRow.title}</strong><em>{caseRow.case_type ?? "Legal matter"}</em></span><span className="case-row__end"><span className="status-pill">{STATUS_LABELS[caseRow.status ?? ""] ?? caseRow.status ?? "Open"}</span><ChevronRight size={17} /></span></button>)}</div> : <Empty message="No matters have been linked to your account yet." />}
+          <div className="panel panel--matters"><PanelTitle icon={<BriefcaseBusiness size={18} />} title={t("Your matters")} subtitle={t("An overview of cases linked to your account.")} />
+            {data?.cases.length ? <div className="case-list">{data.cases.map((caseRow) => <button type="button" className="case-row" key={caseRow.id} onClick={() => setActiveCase(caseRow)}><span className={`status-dot status-dot--${caseRow.health ?? "neutral"}`} /><span className="case-row__main"><small>{caseRow.case_ref ?? t("Matter")}</small><strong>{caseRow.title}</strong><em>{caseRow.case_type ? t(caseRow.case_type) : t("Legal matter")}</em></span><span className="case-row__end"><span className="status-pill">{t(STATUS_LABELS[caseRow.status ?? ""] ?? caseRow.status ?? "Open")}</span><ChevronRight size={17} /></span></button>)}</div> : <Empty message={t("No matters have been linked to your account yet.")} />}
           </div>
           <div className="side-stack">
-            <div className="panel"><PanelTitle icon={<CalendarDays size={18} />} title="Upcoming hearings" subtitle="Dates scheduled on your matters." />
-              {data?.hearings.length ? <div className="hearing-list">{data.hearings.map((hearing) => <div className="hearing-row" key={hearing.id}><div className="hearing-row__date"><strong>{formatDate(hearing.starts_at, { day: "2-digit" })}</strong><span>{formatDate(hearing.starts_at, { month: "short" })}</span></div><div><strong>{hearing.title ?? "Hearing"}</strong><p>{formatHearingDate(hearing.starts_at)}</p>{hearing.location ? <p><MapPin size={12} /> {hearing.location}</p> : null}{casesById.get(hearing.case_id ?? "")?.case_ref ? <small>{casesById.get(hearing.case_id ?? "")?.case_ref}</small> : null}</div></div>)}</div> : <Empty message="There are no upcoming hearings." />}
+            <div className="panel"><PanelTitle icon={<CalendarDays size={18} />} title={t("Upcoming hearings")} subtitle={t("Dates scheduled on your matters.")} />
+              {data?.hearings.length ? <div className="hearing-list">{data.hearings.map((hearing) => <div className="hearing-row" key={hearing.id}><div className="hearing-row__date"><strong>{formatDate(hearing.starts_at, { day: "2-digit" }, locale)}</strong><span>{formatDate(hearing.starts_at, { month: "short" }, locale)}</span></div><div><strong>{hearing.title ?? t("Hearing")}</strong><p>{formatHearingDate(hearing.starts_at, locale)}</p>{hearing.location ? <p><MapPin size={12} /> {hearing.location}</p> : null}{casesById.get(hearing.case_id ?? "")?.case_ref ? <small>{casesById.get(hearing.case_id ?? "")?.case_ref}</small> : null}</div></div>)}</div> : <Empty message={t("There are no upcoming hearings.")} />}
             </div>
           </div>
         </section>
-        <section className="panel documents-panel"><PanelTitle icon={<FileText size={18} />} title="Documents shared with you" subtitle="Only documents your legal team has specifically shared appear here." />
+        <section className="panel documents-panel"><PanelTitle icon={<FileText size={18} />} title={t("Documents shared with you")} subtitle={t("Only documents your legal team has specifically shared appear here.")} />
           {documentError ? <p className="form-error">{documentError}</p> : null}
           {data?.documents.length ? (
             <div className="document-list">
@@ -497,12 +517,12 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
                   <div className="document-row" key={documentRow.id}>
                     <span className="document-icon"><FileText size={20} /></span>
                     <div className="document-row__main">
-                      <strong>{documentRow.title ?? "Untitled document"}</strong>
+                      <strong>{documentRow.title ?? t("Untitled document")}</strong>
                       <p>
                         {[
                           documentRow.doc_type,
                           casesById.get(documentRow.case_id ?? "")?.case_ref,
-                          documentRow.shared_at ? `Shared ${formatShortDate(documentRow.shared_at)}` : null,
+                          documentRow.shared_at ? t("Shared {date}", { date: formatShortDate(documentRow.shared_at, locale) }) : null,
                         ]
                           .filter(Boolean)
                           .join(" · ")}
@@ -520,7 +540,7 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
                         ) : (
                           <ExternalLink size={15} />
                         )}
-                        {isBusy && busyAction === "view" ? "Opening" : "View"}
+                        {isBusy && busyAction === "view" ? t("Opening") : t("View")}
                       </button>
                       {documentRow.can_download ? (
                         <button
@@ -534,7 +554,7 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
                           ) : (
                             <Download size={15} />
                           )}
-                          {isBusy && busyAction === "download" ? "Downloading" : "Download"}
+                          {isBusy && busyAction === "download" ? t("Downloading") : t("Download")}
                         </button>
                       ) : null}
                     </div>
@@ -543,10 +563,10 @@ function PortalDashboard({ data, error, profile, onRefresh }: { data: PortalData
               })}
             </div>
           ) : (
-            <Empty message="Documents your legal team shares with you will appear here." />
+            <Empty message={t("Documents your legal team shares with you will appear here.")} />
           )}
         </section>
-        <footer className="portal-footer"><ShieldCheck size={15} /> Your information is protected through secure, role-based access.</footer>
+        <footer className="portal-footer"><ShieldCheck size={15} /> {t("Your information is protected through secure, role-based access.")}</footer>
       </div>
       {activeCase ? <CaseDialog caseRow={activeCase} onClose={() => setActiveCase(null)} /> : null}
     </main>
@@ -566,7 +586,8 @@ function Empty({ message }: { message: string }) {
 }
 
 function CaseDialog({ caseRow, onClose }: { caseRow: Case; onClose: () => void }) {
-  return <div className="dialog-backdrop" role="presentation" onMouseDown={onClose}><section className="case-dialog" role="dialog" aria-modal="true" aria-labelledby="case-title" onMouseDown={(event) => event.stopPropagation()}><button className="dialog-close" onClick={onClose} aria-label="Close"><X size={18} /></button><span className="eyebrow">{caseRow.case_ref ?? "Your matter"}</span><h2 id="case-title">{caseRow.title}</h2><p className="case-dialog__type">{caseRow.case_type ?? "Legal matter"}</p><dl><div><dt>Status</dt><dd>{STATUS_LABELS[caseRow.status ?? ""] ?? caseRow.status ?? "Open"}</dd></div><div><dt>Opened</dt><dd>{formatShortDate(caseRow.opened_at)}</dd></div>{caseRow.closed_at ? <div><dt>Closed</dt><dd>{formatShortDate(caseRow.closed_at)}</dd></div> : null}</dl><p className="case-dialog__note">For a detailed update or questions about your case, please contact your legal team directly.</p></section></div>;
+  const { t, locale } = useLocale();
+  return <div className="dialog-backdrop" role="presentation" onMouseDown={onClose}><section className="case-dialog" role="dialog" aria-modal="true" aria-labelledby="case-title" onMouseDown={(event) => event.stopPropagation()}><button className="dialog-close" onClick={onClose} aria-label={t("Close")}><X size={18} /></button><span className="eyebrow">{caseRow.case_ref ?? t("Your matter")}</span><h2 id="case-title">{caseRow.title}</h2><p className="case-dialog__type">{caseRow.case_type ? t(caseRow.case_type) : t("Legal matter")}</p><dl><div><dt>{t("Status")}</dt><dd>{t(STATUS_LABELS[caseRow.status ?? ""] ?? caseRow.status ?? "Open")}</dd></div><div><dt>{t("Opened")}</dt><dd>{formatShortDate(caseRow.opened_at, locale)}</dd></div>{caseRow.closed_at ? <div><dt>{t("Closed")}</dt><dd>{formatShortDate(caseRow.closed_at, locale)}</dd></div> : null}</dl><p className="case-dialog__note">{t("For a detailed update or questions about your case, please contact your legal team directly.")}</p></section></div>;
 }
 
 export default App;
