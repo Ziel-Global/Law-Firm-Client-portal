@@ -8,6 +8,8 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   LoaderCircle,
   LogOut,
@@ -256,6 +258,7 @@ function SignIn() {
   const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -289,7 +292,18 @@ function SignIn() {
             </label>
             <label>
               {t("Password")}
-              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("Enter your password")} required />
+              <span className="password-field">
+                <input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("Enter your password")} required />
+                <button
+                  className="password-field__toggle"
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={t(showPassword ? "Hide password" : "Show password")}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </span>
             </label>
             {error ? <p className="form-error" role="alert">{error}</p> : null}
             <button className="primary-button" disabled={submitting} type="submit">

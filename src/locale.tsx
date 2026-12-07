@@ -7,6 +7,8 @@ const ar: Record<string, string> = {
   "Secure access for clients": "وصول آمن للعملاء",
   "Email address": "البريد الإلكتروني",
   "Password": "كلمة المرور",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
   "Enter your password": "أدخل كلمة المرور",
   "We could not sign you in. Check your email and password and try again.": "تعذّر تسجيل الدخول. تحقق من بريدك الإلكتروني وكلمة المرور ثم حاول مرة أخرى.",
   "Signing in…": "جارٍ تسجيل الدخول…",
